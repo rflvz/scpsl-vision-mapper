@@ -1,0 +1,7 @@
+# Phase 3 — inference + graph pipeline (DNT-485, DNT-486, DNT-487)
+pipeline:
+  checkpoint_path: models/checkpoints/classifier.pt
+  transition_diff_threshold: 0.15   # mean frame diff above this = transition
+  dark_frame_threshold: 10.0        # below this = SCP-079 blackout, low confidence
+  renderer: matplotlib              # matplotlib | pygame
+  output_dir: data/runs

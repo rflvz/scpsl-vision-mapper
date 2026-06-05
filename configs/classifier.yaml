@@ -1,0 +1,12 @@
+# Phase 2 — base classifier (DNT-483, DNT-484)
+classifier:
+  backbone: resnet18         # resnet18 | efficientnet_b0
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.0001
+  dataset_dir: data/dataset
+  checkpoint_dir: models/checkpoints
+  augmentation:
+    aggressive_classes:      # extra augmentation for confused classes
+      - LczStraight
+      - LczCurve

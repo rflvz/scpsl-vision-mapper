@@ -1,0 +1,40 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+
+# ---- Tooling caches ----
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---- Project data & models (large / generated) ----
+data/raw/*
+data/dataset/*
+data/runs/*
+models/checkpoints/*
+# keep the folder structure
+!**/.gitkeep
+
+# ---- Secrets / local config ----
+.env
+
+# ---- C# / .NET ----
+plugin/**/bin/
+plugin/**/obj/
+
+# ---- Agent tooling ----
+.atl/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

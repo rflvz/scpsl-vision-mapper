@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EXILED logging plugin for SCP:SL (DNT-478, DNT-479).
+    Builds a .dll to be dropped into the dedicated server's EXILED/Plugins folder.
+    EXILED targets .NET Framework 4.8; adjust references to your local EXILED SDK.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ScpslVisionLogger</AssemblyName>
+    <RootNamespace>ScpslVisionLogger</RootNamespace>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    TODO(DNT-478): add EXILED + SCP:SL assembly references once the local server
+    SDK paths are known (Exiled.API, Exiled.Events, Assembly-CSharp, ...).
+  -->
+
+</Project>
