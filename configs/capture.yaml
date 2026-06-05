@@ -1,7 +1,7 @@
 # Phase 1 — capture + dataset cleaning (DNT-480, DNT-481)
 capture:
-  monitor: 1                 # mss monitor index for the SCP:SL client
-  sync_tolerance_ms: 100     # frame <-> log timestamp matching window
+  monitor_index: 1             # mss monitor index for the SCP:SL client
+  sync_tolerance_ms: 100       # frame <-> log timestamp matching window
   log_path: data/raw/server.log
   output_dir: data/raw
 
@@ -9,3 +9,5 @@ dataset:
   blur_laplacian_threshold: 100.0   # below this = too blurry, discard
   drop_transition_frames: true      # transition frames are ambiguous
   dataset_dir: data/dataset
+  dark_frame_threshold: 10.0        # below this mean intensity = dark frame (SCP-079)
+  min_frames_per_class: 200         # minimum frames per class for balance validation

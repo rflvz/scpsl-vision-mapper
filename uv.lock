@@ -1231,6 +1231,8 @@ source = { editable = "." }
 dependencies = [
     { name = "networkx" },
     { name = "numpy" },
+    { name = "opencv-python" },
+    { name = "pillow" },
     { name = "pyyaml" },
 ]
 
@@ -1271,7 +1273,9 @@ requires-dist = [
     { name = "mss", marker = "extra == 'capture'", specifier = ">=9.0" },
     { name = "networkx", specifier = ">=3.2" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "opencv-python", specifier = ">=4.13.0.92" },
     { name = "opencv-python", marker = "extra == 'vision'", specifier = ">=4.9" },
+    { name = "pillow", specifier = ">=12.2.0" },
     { name = "pygame", marker = "extra == 'viz'", specifier = ">=2.5" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scpsl-vision", extras = ["capture", "ml", "vision", "viz"], marker = "extra == 'all'" },
