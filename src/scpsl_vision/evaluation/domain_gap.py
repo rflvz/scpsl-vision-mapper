@@ -18,7 +18,7 @@ class DomainGapReport:
     siamese_recommended: bool
 
 
-def measure(real_match_runs: str, baseline_metrics: dict) -> DomainGapReport:
+def measure(real_match_runs: str, baseline_metrics: dict[str, object]) -> DomainGapReport:
     """Compare real-match performance to the baseline and recommend next step.
 
     TODO(DNT-488): implement error measurement + decision rule.

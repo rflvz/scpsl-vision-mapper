@@ -18,6 +18,7 @@ class CaptureSettings:
 
     sync_tolerance_ms: int = 100
     output_dir: Path = Path("data/raw")
+    monitor_index: int = 1
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,8 @@ class DatasetSettings:
     blur_laplacian_threshold: float = 100.0
     drop_transition_frames: bool = True
     dataset_dir: Path = Path("data/dataset")
+    dark_frame_threshold: float = 10.0
+    min_frames_per_class: int = 200
 
 
 @dataclass(frozen=True)
@@ -48,7 +51,7 @@ class PipelineSettings:
     dark_frame_threshold: float = 10.0  # low-confidence on SCP-079 blackouts
 
 
-def load_yaml(path: str | Path) -> dict:
+def load_yaml(path: str | Path) -> dict[str, object]:
     """Load a YAML config file into a plain dict."""
     with open(path, encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
