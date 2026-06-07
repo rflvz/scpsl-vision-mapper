@@ -99,7 +99,13 @@ Initial phase is scoped to **Light Containment Zone**. HCZ and EZ come in later 
 | `LczTCross` | T-junction |
 | `LczCrossing` | 4-way crossing |
 | `Lcz914` | Room with the SCP-914 machine |
-| `LczChkpA` / `LczChkpB` | Checkpoints with metal gate |
+| `LczCheckpointA` / `LczCheckpointB` | Checkpoints with metal gate |
+| `LczPlants` | Greenhouse (community code `VT`) |
+| `LczAirlock` | Airlock connector (`AL`) |
+| `LczGlassBox` | GR-18 glass box (`GR`) |
+| `Lcz173` | SCP-173 chamber (`PT`) |
+| `LczCafe` | Cafeteria (`PC`) |
+| `LczToilets` | Toilets (`WC`) |
 
 `domain/room_type.py` **must mirror** the EXILED `RoomType` enum the plugin emits. They are two
 ends of the same contract.

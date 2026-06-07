@@ -13,7 +13,7 @@ import pytest
 from scpsl_vision.dataset.stats import validate_balance
 from scpsl_vision.domain.room_type import RoomType
 
-# All 7 LCZ class string values (what the directories are named).
+# All modeled LCZ class string values (what the directories are named).
 ALL_LCZ_VALUES = [rt.value for rt in RoomType]
 
 
@@ -35,9 +35,9 @@ def make_class_dir(dataset_dir: Path, room_type: RoomType, count: int) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_all_7_lcz_classes_present_even_at_zero(tmp_path: Path) -> None:
-    """All 7 LCZ class keys are in the result even when directories are empty/missing."""
-    # Create only 3 class dirs; the other 4 should still appear at count 0.
+def test_all_lcz_classes_present_even_at_zero(tmp_path: Path) -> None:
+    """All modeled LCZ class keys are in the result even when dirs are empty/missing."""
+    # Create only 3 class dirs; every other class should still appear at count 0.
     make_class_dir(tmp_path, RoomType.LCZ_STRAIGHT, 5)
     make_class_dir(tmp_path, RoomType.LCZ_CURVE, 3)
     make_class_dir(tmp_path, RoomType.LCZ_CROSSING, 1)
@@ -52,8 +52,8 @@ def test_all_7_lcz_classes_present_even_at_zero(tmp_path: Path) -> None:
     # Classes that were never created are 0.
     assert result[RoomType.LCZ_T_CROSS.value] == 0
     assert result[RoomType.LCZ_914.value] == 0
-    assert result[RoomType.LCZ_CHKP_A.value] == 0
-    assert result[RoomType.LCZ_CHKP_B.value] == 0
+    assert result[RoomType.LCZ_CHECKPOINT_A.value] == 0
+    assert result[RoomType.LCZ_CHECKPOINT_B.value] == 0
 
 
 def test_warning_logged_for_class_below_min_frames(
@@ -76,7 +76,7 @@ def test_no_warning_when_class_meets_min_frames(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """No WARNING is logged for a class that meets or exceeds min_frames."""
-    # Give all 7 classes exactly min_frames (200) files.
+    # Give every modeled class exactly min_frames (200) files.
     for rt in RoomType:
         make_class_dir(tmp_path, rt, 200)
 
@@ -123,4 +123,4 @@ def test_empty_dataset_dir_returns_all_zeros_and_warns(
     assert set(result.keys()) == set(ALL_LCZ_VALUES)
     assert all(v == 0 for v in result.values())
     warning_messages = [r.message for r in caplog.records if r.levelno == logging.WARNING]
-    assert len(warning_messages) == 7  # one per class
+    assert len(warning_messages) == len(ALL_LCZ_VALUES)  # one per class

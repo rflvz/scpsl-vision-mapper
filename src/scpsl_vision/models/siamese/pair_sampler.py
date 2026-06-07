@@ -1,9 +1,4 @@
-"""Auto-generate positive/negative training pairs from the server dataset.
-
-DNT-489. Positive pair = two frames of the same RoomType; negative pair = two
-frames of different RoomType. No extra labeling needed — the server dataset
-labels are reused.
-"""
+"""Siamese pair-sampling gate (conditional, Phase 5)."""
 
 from __future__ import annotations
 
@@ -12,8 +7,9 @@ from pathlib import Path
 
 
 def sample_pairs(dataset_dir: Path) -> Iterator[tuple[object, object, int]]:
-    """Yield (frame_a, frame_b, is_positive) training pairs.
-
-    TODO(DNT-489): implement balanced positive/negative sampling.
-    """
-    raise NotImplementedError("DNT-489: conditional — implement pair sampling")
+    """Refuse pair generation before the Phase-4 siamese gate is satisfied."""
+    raise RuntimeError(
+        "DNT-489 is conditional. Do not sample siamese pairs until DNT-488 has "
+        f"explicitly produced siamese_recommended=true. Dataset: {dataset_dir}"
+    )
+    yield from ()

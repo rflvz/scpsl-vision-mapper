@@ -5,3 +5,6 @@ pipeline:
   dark_frame_threshold: 10.0        # below this = SCP-079 blackout, low confidence
   renderer: matplotlib              # matplotlib | pygame
   output_dir: data/runs
+  monitor_index: 1
+  fps: 10
+  window_process: SCPSL

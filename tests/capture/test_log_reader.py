@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from scpsl_vision.capture.log_reader import LogTick, read_log
+from scpsl_vision.capture.log_reader import LogTick, read_log, read_tick_timestamps
 from scpsl_vision.domain.room_type import RoomType
 
 # ---------------------------------------------------------------------------
@@ -72,12 +72,32 @@ def test_mixed_lines_yield_in_order(tmp_path: Path) -> None:
     assert ticks[1].is_room_change is True
 
 
-def test_unknown_room_type_raises_value_error(tmp_path: Path) -> None:
-    """An unknown RoomType string causes a ValueError (fail-loud contract)."""
-    bad_line = "1748123456789|HczArmory|0.0000|0.0000|0.0000|0.0000\n"
+def test_non_exiled_room_type_raises_value_error(tmp_path: Path) -> None:
+    """A string EXILED never emits causes a ValueError (fail-loud on drift)."""
+    bad_line = "1748123456789|LczChkpA|0.0000|0.0000|0.0000|0.0000\n"
     log = write_log(tmp_path, bad_line)
     with pytest.raises(ValueError):
         list(read_log(str(log)))
+
+
+def test_out_of_scope_tick_line_is_skipped(tmp_path: Path) -> None:
+    """A known EXILED room outside LCZ scope is skipped, not raised, not yielded."""
+    content = (
+        "1748123456789|HczArmory|0.0000|0.0000|0.0000|0.0000\n"  # out of scope
+        + TICK_LINE  # in scope
+    )
+    log = write_log(tmp_path, content)
+    ticks = list(read_log(str(log)))
+    assert len(ticks) == 1
+    assert ticks[0].room_type is RoomType.LCZ_STRAIGHT
+
+
+def test_out_of_scope_marker_line_is_skipped(tmp_path: Path) -> None:
+    """A ROOM_CHANGE into a known out-of-scope room is skipped."""
+    marker = "1748123456901|ROOM_CHANGE|LczCheckpointA|HczEzCheckpointA|1.0|0.0|2.0|90.0\n"
+    log = write_log(tmp_path, marker)
+    ticks = list(read_log(str(log)))
+    assert ticks == []
 
 
 def test_malformed_line_wrong_field_count_raises_with_line_number(tmp_path: Path) -> None:
@@ -129,3 +149,42 @@ def test_line_number_in_error_reflects_actual_position(tmp_path: Path) -> None:
     log = write_log(tmp_path, content)
     with pytest.raises(ValueError, match="line 3"):
         list(read_log(str(log)))
+
+
+# ---------------------------------------------------------------------------
+# read_tick_timestamps — raw, room-agnostic timestamps for the T-021 sync spike
+# ---------------------------------------------------------------------------
+
+
+def test_read_tick_timestamps_includes_out_of_scope_rooms(tmp_path: Path) -> None:
+    """Unlike read_log, the spike reader keeps EVERY tick's timestamp.
+
+    Clock alignment is independent of room scope, so out-of-scope rooms
+    (ClassD spawn, Surface, armories) must still contribute their timestamp —
+    otherwise the spike would report spurious gaps when the player leaves LCZ.
+    """
+    content = (
+        "1748123456789|LczClassDSpawn|0.0|0.0|0.0|0.0\n"  # out of scope
+        + TICK_LINE  # LczStraight, in scope
+        + "1748123457000|Surface|0.0|0.0|0.0|0.0\n"  # out of scope
+    )
+    log = write_log(tmp_path, content)
+    timestamps = list(read_tick_timestamps(str(log)))
+    assert timestamps == [1748123456789, 1748123456789, 1748123457000]
+
+
+def test_read_tick_timestamps_includes_room_change_markers(tmp_path: Path) -> None:
+    """ROOM_CHANGE marker lines carry a timestamp too and must be included."""
+    log = write_log(tmp_path, TICK_LINE + MARKER_LINE)
+    timestamps = list(read_tick_timestamps(str(log)))
+    assert timestamps == [1748123456789, 1748123456901]
+
+
+def test_read_tick_timestamps_skips_blank_lines(tmp_path: Path) -> None:
+    log = write_log(tmp_path, TICK_LINE + "\n\n")
+    assert list(read_tick_timestamps(str(log))) == [1748123456789]
+
+
+def test_read_tick_timestamps_empty_file(tmp_path: Path) -> None:
+    log = write_log(tmp_path, "")
+    assert list(read_tick_timestamps(str(log))) == []

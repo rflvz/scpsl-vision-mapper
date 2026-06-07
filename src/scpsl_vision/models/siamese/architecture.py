@@ -1,15 +1,17 @@
-"""Siamese network architecture (conditional, Phase 5).
+"""Siamese network architecture gate (conditional, Phase 5).
 
-DNT-489. Shared-weight embedding network; at inference the current frame's
-embedding is compared against per-class prototypes.
+DNT-489 must not be implemented until Phase 4 explicitly writes
+``siamese_recommended=true``. This module therefore fails loudly instead of
+silently creating an unapproved contingency model.
 """
 
 from __future__ import annotations
 
 
 def build_siamese(embedding_dim: int = 128) -> object:
-    """Build the shared-weight embedding network.
-
-    TODO(DNT-489): implement only if Phase 4 justifies it.
-    """
-    raise NotImplementedError("DNT-489: conditional — implement if domain gap is large")
+    """Refuse to build the conditional siamese model before the Phase-4 gate."""
+    raise RuntimeError(
+        "DNT-489 is conditional. Do not build the siamese model until "
+        "DNT-488 has explicitly produced siamese_recommended=true. "
+        f"Requested embedding_dim={embedding_dim}."
+    )

@@ -23,6 +23,7 @@ class LabeledFrame:
     frame: CapturedFrame
     room_type: RoomType
     is_transition: bool
+    sync_delta_ms: int = 0
 
 
 def synchronize(
@@ -55,6 +56,7 @@ def synchronize(
                 frame=frame,
                 room_type=best_tick.room_type,
                 is_transition=best_tick.is_room_change,
+                sync_delta_ms=abs(best_tick.timestamp_ms - frame.timestamp_ms),
             )
 
 

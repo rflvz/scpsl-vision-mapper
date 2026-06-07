@@ -1,26 +1,47 @@
-using System;
-
 namespace ScpslVisionLogger
 {
+    using System;
+    using Exiled.API.Features;
+    using ScpslVisionLogger.EventHandlers;
+    using ScpslVisionLogger.Logging;
+
     /// <summary>
     /// EXILED plugin entrypoint (DNT-479).
     ///
-    /// Registers event handlers and the per-tick logger that writes the
-    /// ground-truth RoomType stream consumed by the Python capture side.
-    /// See docs/log-protocol.md — the single source of truth for the format.
-    ///
-    /// NOTE: This is a scaffold. The actual EXILED base class
-    /// (Exiled.API.Features.Plugin&lt;Config&gt;) and lifecycle overrides
-    /// (OnEnabled / OnDisabled) are wired in DNT-479 once the EXILED SDK is
-    /// referenced (DNT-478).
+    /// On enable it opens the ground-truth log and starts a per-tick MEC
+    /// coroutine that records, for every verified player, the raw EXILED
+    /// RoomType plus position/yaw — the auto-labeled stream the Python capture
+    /// side consumes. See docs/log-protocol.md for the wire format.
     /// </summary>
-    public sealed class Plugin
+    public sealed class Plugin : Plugin<Config>
     {
-        public string Name => "ScpslVisionLogger";
-        public string Author => "Rafa";
-        public Version Version => new Version(0, 1, 0);
+        public override string Name => "ScpslVisionLogger";
 
-        // TODO(DNT-479): inherit Exiled.API.Features.Plugin<Config>,
-        // subscribe EventHandlers.PlayerTracker in OnEnabled, start TickLogger.
+        public override string Author => "Rafa";
+
+        public override Version Version { get; } = new(0, 1, 0);
+
+        private PlayerTracker tracker;
+        private TickLogger logger;
+
+        public override void OnEnabled()
+        {
+            tracker = new PlayerTracker();
+            logger = new TickLogger(Config, tracker);
+            logger.Start();
+
+            Log.Info($"{Name} enabled — logging every {Config.TickIntervalMs} ms to {Config.LogPath}");
+
+            base.OnEnabled();
+        }
+
+        public override void OnDisabled()
+        {
+            logger?.Stop();
+            logger = null;
+            tracker = null;
+
+            base.OnDisabled();
+        }
     }
 }

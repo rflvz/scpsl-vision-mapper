@@ -60,6 +60,7 @@ def test_frame_within_tolerance_is_matched() -> None:
     assert labeled.frame is frame
     assert labeled.room_type is STRAIGHT
     assert labeled.is_transition is False
+    assert labeled.sync_delta_ms == 50
 
 
 def test_frame_outside_tolerance_is_discarded() -> None:
@@ -143,3 +144,4 @@ def test_frame_matched_to_closer_of_two_ticks() -> None:
     result = sync([frame], [tick_far, tick_close])
     assert len(result) == 1
     assert result[0].room_type is CURVE  # closer tick wins
+    assert result[0].sync_delta_ms == 10

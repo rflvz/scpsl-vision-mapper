@@ -18,7 +18,7 @@ def validate_balance(dataset_dir: Path, min_frames: int) -> dict[str, int]:
     """Count frames per LCZ class and warn about under-represented classes.
 
     Iterates subdirectories of ``dataset_dir``, counting JPEG files per known
-    ``RoomType``.  All 7 LCZ ``RoomType`` values are always present in the
+    ``RoomType``.  Every modeled LCZ ``RoomType`` value is always present in the
     returned dict — classes with no directory default to 0.
 
     A ``WARNING`` is logged for any class whose count is strictly below
@@ -32,7 +32,7 @@ def validate_balance(dataset_dir: Path, min_frames: int) -> dict[str, int]:
 
     Returns:
         ``dict[str, int]`` mapping ``RoomType.value`` → frame count.
-        All 7 LCZ classes are always present.
+        Every modeled LCZ class is always present.
     """
     # Initialise every known class to 0.
     counts: dict[str, int] = {rt.value: 0 for rt in RoomType}
