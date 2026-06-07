@@ -25,6 +25,12 @@ def test_maps_extended_lcz_rooms():
     assert RoomType.from_exiled("LczToilets") is RoomType.LCZ_TOILETS      # WC
 
 
+def test_maps_remaining_lcz_classification_rooms():
+    # Final LCZ classification additions: TC-00/SCP-330 candy room and armory.
+    assert RoomType.from_exiled("Lcz330") is RoomType.LCZ_330
+    assert RoomType.from_exiled("LczArmory") is RoomType.LCZ_ARMORY
+
+
 def test_maps_checkpoint_values_using_real_exiled_names():
     # EXILED emits LczCheckpointA/B — NOT LczChkpA/B. The enum must mirror EXILED.
     assert RoomType.from_exiled("LczCheckpointA") is RoomType.LCZ_CHECKPOINT_A
@@ -41,7 +47,6 @@ def test_value_is_the_exiled_string():
 @pytest.mark.parametrize(
     "raw",
     [
-        "LczArmory",      # known LCZ room we don't model
         "LczClassDSpawn",
         "HczArmory",      # a different zone — still a real EXILED room
         "EzCafeteria",

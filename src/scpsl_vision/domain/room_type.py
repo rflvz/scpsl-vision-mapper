@@ -125,6 +125,8 @@ class RoomType(StrEnum):
     LCZ_173 = "Lcz173"  # PT — SCP-173 chamber ("peanut")
     LCZ_CAFE = "LczCafe"  # PC
     LCZ_TOILETS = "LczToilets"  # WC
+    LCZ_330 = "Lcz330"  # TC-00 — SCP-330 candy room
+    LCZ_ARMORY = "LczArmory"
 
     @classmethod
     def from_exiled(cls, raw: str) -> RoomType | None:
