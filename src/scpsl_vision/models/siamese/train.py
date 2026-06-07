@@ -1,14 +1,11 @@
-"""Train the siamese contingency net (conditional, Phase 5).
-
-DNT-489. Contrastive/triplet training over auto-generated pairs.
-"""
+"""Siamese training gate (conditional, Phase 5)."""
 
 from __future__ import annotations
 
 
 def train() -> None:
-    """Train the siamese net on auto-generated pairs.
-
-    TODO(DNT-489): implement only if Phase 4 justifies it.
-    """
-    raise NotImplementedError("DNT-489: conditional — implement siamese training")
+    """Refuse training before the Phase-4 siamese gate is satisfied."""
+    raise RuntimeError(
+        "DNT-489 is conditional. Do not train the siamese net until DNT-488 has "
+        "explicitly produced siamese_recommended=true."
+    )

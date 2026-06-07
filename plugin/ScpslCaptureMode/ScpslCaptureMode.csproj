@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EXILED capture-session control plugin for SCP:SL (DNT-480 support).
+    Builds a single ScpslCaptureMode.dll -> drop into %AppData%/EXILED/Plugins.
+    Verified against EXILED 9.14.2 (ExMod-Team) on net48. See docs/server-setup.md.
+
+    Separate from ScpslVisionLogger on purpose (single responsibility): the logger
+    records ground truth, this controls the capture session (round lock + Class-D spawn).
+
+    Machine-local reference paths (same scheme as ScpslVisionLogger.csproj):
+      LabApiGlobal  -> %AppData%\SCP Secret Laboratory\LabAPI\dependencies\global  (Exiled.API.dll)
+      ScpslManaged  -> <SERVER_DIR>\SCPSL_Data\Managed  (Assembly-CSharp.dll, CommandSystem.Core.dll)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ScpslCaptureMode</AssemblyName>
+    <RootNamespace>ScpslCaptureMode</RootNamespace>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LabApiGlobal Condition="'$(LabApiGlobal)' == ''">$(LABAPI_GLOBAL)</LabApiGlobal>
+    <LabApiGlobal Condition="'$(LabApiGlobal)' == ''">$(AppData)\SCP Secret Laboratory\LabAPI\dependencies\global</LabApiGlobal>
+    <ScpslManaged Condition="'$(ScpslManaged)' == ''">$(SCPSL_MANAGED)</ScpslManaged>
+    <ScpslManaged Condition="'$(ScpslManaged)' == ''">$(UserProfile)\scpsl-server\server\SCPSL_Data\Managed</ScpslManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EXILED framework (Player, Round, Log, Plugin<TConfig>, IConfig). -->
+    <Reference Include="Exiled.API">
+      <HintPath>$(LabApiGlobal)\Exiled.API.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Command interfaces: ICommand, CommandHandler attribute, ClientCommandHandler,
+         GameConsoleCommandHandler, CommandSender, ICommandSender. -->
+    <Reference Include="CommandSystem.Core">
+      <HintPath>$(ScpslManaged)\CommandSystem.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Base game types: PlayerRoles.RoleTypeId, RemoteAdmin.RemoteAdminCommandHandler. -->
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ScpslManaged)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Transitively required by the public surface of EXILED's Player type:
+         GameObject (CoreModule), Collider (PhysicsModule), NetworkIdentity/
+         NetworkConnection (Mirror), and the underlying LabApi Player wrapper. -->
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ScpslManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ScpslManaged)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mirror">
+      <HintPath>$(ScpslManaged)\Mirror.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="LabApi">
+      <HintPath>$(ScpslManaged)\LabApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

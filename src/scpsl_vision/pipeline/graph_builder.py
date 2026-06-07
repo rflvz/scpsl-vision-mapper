@@ -20,7 +20,19 @@ class GraphBuilder:
     def observe(self, room_type: RoomType, transition: bool, direction: Direction | None) -> None:
         """Update the graph with the latest classification and transition signal.
 
-        TODO(DNT-487): add node on first observation; on transition, add the new
-        node and connect it with the estimated direction.
+        The first observation creates the starting node. Non-transition frames
+        refresh the current-room classification but do not create duplicate
+        nodes. Transition frames create a new node and connect the previous
+        current node to it. Missing direction defaults to ``STRAIGHT`` so the
+        graph remains connected even if optical flow is inconclusive.
         """
-        raise NotImplementedError("DNT-487: implement graph growth logic")
+        current = self.graph.current
+        if current is None:
+            self.graph.add_node(room_type)
+            return
+
+        if not transition:
+            return
+
+        target = self.graph.add_node(room_type)
+        self.graph.add_edge(current, target, direction or Direction.STRAIGHT)

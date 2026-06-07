@@ -2,8 +2,18 @@
 capture:
   monitor_index: 1             # mss monitor index for the SCP:SL client
   sync_tolerance_ms: 100       # frame <-> log timestamp matching window
-  log_path: data/raw/server.log
+  log_path: C:/Users/macac/scpsl-server/server/EXILED/Logs/scpsl_vision.log  # plugin LogPath (Config.cs default)
   output_dir: data/raw
+  spike_p99_threshold_ms: 80   # T-021 gate: p99 frame<->tick delta must be below this
+  # Optional manual fallback: capture only a fixed region instead of the full monitor.
+  # Prefer scripts/visualize_live_labels.py --window-process SCPSL, which detects
+  # physical window bounds and avoids stale DPI-scaled QHD values.
+  # Coordinates are absolute physical desktop pixels, not Windows scaled/logical pixels.
+  # capture_region:
+  #   left: 0
+  #   top: 0
+  #   width: 2560
+  #   height: 1440
 
 dataset:
   blur_laplacian_threshold: 100.0   # below this = too blurry, discard

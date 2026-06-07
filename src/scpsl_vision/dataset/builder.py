@@ -60,14 +60,19 @@ def build_dataset(
     written = 0
 
     # Per-class sequential counters (1-based, zero-padded to 5 digits).
+    # Seed from disk so multiple capture batches append instead of overwriting
+    # frame_00001.jpg on every call.
     class_counters: dict[str, int] = defaultdict(int)
+    for class_dir in dataset_dir.iterdir() if dataset_dir.exists() else ():
+        if class_dir.is_dir():
+            class_counters[class_dir.name] = _highest_existing_frame_index(class_dir)
 
     for labeled in frames:
         total += 1
         image = labeled.frame.image
 
         # --- Filter 1: Transition frame drop (free boolean — label invalid regardless) ---
-        if labeled.is_transition:
+        if settings.drop_transition_frames and labeled.is_transition:
             transition_dropped += 1
             continue
 
@@ -102,3 +107,14 @@ def build_dataset(
         transition_dropped=transition_dropped,
         written=written,
     )
+
+
+def _highest_existing_frame_index(class_dir: Path) -> int:
+    """Return the highest ``frame_NNNNN.jpg`` index already present in a class dir."""
+    highest = 0
+    for path in class_dir.glob("frame_*.jpg"):
+        stem = path.stem
+        _, _, suffix = stem.partition("_")
+        if suffix.isdigit():
+            highest = max(highest, int(suffix))
+    return highest

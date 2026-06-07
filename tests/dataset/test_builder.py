@@ -107,6 +107,23 @@ def test_transition_frame_is_not_written_and_counted(tmp_path: Path) -> None:
     assert stats.written == 0
 
 
+def test_transition_frame_is_written_when_transition_drop_disabled(tmp_path: Path) -> None:
+    """A transition frame is kept when DatasetSettings.drop_transition_frames is disabled."""
+    settings = DatasetSettings(
+        blur_laplacian_threshold=100.0,
+        drop_transition_frames=False,
+        dark_frame_threshold=10.0,
+        min_frames_per_class=200,
+    )
+    frame = make_labeled_frame(make_bright_bgr(), room=STRAIGHT, is_transition=True)
+
+    stats = build_dataset([frame], tmp_path, settings)
+
+    assert stats.transition_dropped == 0
+    assert stats.written == 1
+    assert len(list((tmp_path / STRAIGHT.value).glob("*.jpg"))) == 1
+
+
 def test_filter_order_dark_before_blur(tmp_path: Path) -> None:
     """Dark check runs before blur check for non-transition frames.
 
@@ -152,6 +169,18 @@ def test_per_class_counter_increments_correctly(tmp_path: Path) -> None:
     assert len(straight_files) == 2
     assert len(curve_files) == 1
     assert stats.written == 3
+
+
+def test_existing_class_files_are_not_overwritten(tmp_path: Path) -> None:
+    """A second build continues numbering after existing class files."""
+    first = make_labeled_frame(make_bright_bgr(), room=STRAIGHT, ts=1)
+    second = make_labeled_frame(make_bright_bgr(), room=STRAIGHT, ts=2)
+
+    build_dataset([first], tmp_path, DEFAULT_SETTINGS)
+    build_dataset([second], tmp_path, DEFAULT_SETTINGS)
+
+    names = sorted(f.name for f in (tmp_path / STRAIGHT.value).glob("*.jpg"))
+    assert names == ["frame_00001.jpg", "frame_00002.jpg"]
 
 
 def test_written_jpeg_is_valid_image(tmp_path: Path) -> None:

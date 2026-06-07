@@ -31,7 +31,7 @@ Fase inicial en Light Containment Zone:
 | `LczTCross` | Bifurcación en T |
 | `LczCrossing` | Cruce de 4 vías |
 | `Lcz914` | Sala con la máquina 914 |
-| `LczChkpA / B` | Checkpoints con reja metálica |
+| `LczCheckpointA / B` | Checkpoints con reja metálica |
 
 Se amplía a HCZ y EZ en fases posteriores.
 

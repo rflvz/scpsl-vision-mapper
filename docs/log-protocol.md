@@ -21,11 +21,37 @@ timestamp | RoomType | pos_x | pos_y | pos_z | rotation_y
 
 ## Room-change event
 
-When the player's room changes, an explicit marker is emitted so the Python side can detect
-transitions precisely instead of inferring them from sampling alone. Format TBD during DNT-479
-(e.g. a flagged line or a separate event line); document the exact shape here when implemented.
+When the player's room changes, an explicit marker line is emitted so the Python side detects
+transitions precisely instead of inferring them from sampling alone. The `ROOM_CHANGE` sentinel
+in field 2 distinguishes it from a tick line (which has a `RoomType` there):
+
+```
+timestamp | ROOM_CHANGE | old_room | new_room | pos_x | pos_y | pos_z | rotation_y
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `timestamp` | int (ms) | Server wall-clock at the crossing. Must be ≤ the next tick line's timestamp. |
+| `ROOM_CHANGE` | literal | Fixed sentinel string. |
+| `old_room` | string | Raw EXILED `RoomType` the player left. |
+| `new_room` | string | Raw EXILED `RoomType` the player entered. Stored as the `LogTick.room_type`. |
+| `pos_x/y/z` | float | Player position at the crossing (4 decimals, dot, invariant culture). |
+| `rotation_y` | float | Player yaw at the crossing (4 decimals, dot, invariant culture). |
+
+The plugin (`PlayerTracker`) detects the crossing by **polling** `Player.CurrentRoom` each tick —
+EXILED has no per-player room-change event. One marker per crossing, emitted **before** the
+same-tick tick line.
 
 ## Scope
 
-Current scope is **LCZ only**. `RoomType` values outside the LCZ set defined in
-`domain/room_type.py` must make `RoomType.from_exiled` raise — contract drift fails loudly.
+Current scope is **LCZ only**. The plugin logs the **raw** EXILED `RoomType` for *every* room,
+so `RoomType.from_exiled` (in `domain/room_type.py`) is the gatekeeper:
+
+- **Modeled** LCZ room (the 13 classes) → mapped to a `RoomType`.
+- **Known but out-of-scope** EXILED room (e.g. `LczArmory`, `HczArmory`, `Surface`) → returns
+  `None`; the reader **skips** that line. This is not an error — it is just not in scope yet.
+- **Not a known EXILED `RoomType`** at all → **raises** `ValueError`. Genuine drift between the
+  plugin and EXILED fails loudly.
+
+The set of known EXILED rooms is mirrored from EXILED's `RoomType.cs` (currently v9.13.2). When
+the plugin bumps its EXILED version, re-sync that set and this doc in the same change.

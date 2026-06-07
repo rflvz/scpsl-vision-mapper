@@ -2,20 +2,65 @@
 
   <!--
     EXILED logging plugin for SCP:SL (DNT-478, DNT-479).
-    Builds a .dll to be dropped into the dedicated server's EXILED/Plugins folder.
-    EXILED targets .NET Framework 4.8; adjust references to your local EXILED SDK.
+    Builds a single ScpslVisionLogger.dll → drop into %AppData%/EXILED/Plugins.
+    Verified against EXILED 9.14.2 (ExMod-Team) on net48. See docs/server-setup.md.
+
+    EXILED 9.14 is loaded through LabAPI, so its assemblies live in TWO places:
+      Exiled.API.dll    -> %AppData%\SCP Secret Laboratory\LabAPI\dependencies\global
+      Exiled.Events.dll -> %AppData%\EXILED\Plugins
+
+    Reference paths are MACHINE-LOCAL (the assemblies are not committed). Set them
+    once, either by editing the properties below or via environment variables:
+
+      ExiledPlugins -> folder with Exiled.Events.dll
+                       default: %AppData%\EXILED\Plugins   (override with env EXILED_PLUGINS)
+      LabApiGlobal  -> folder with Exiled.API.dll
+                       default: %AppData%\SCP Secret Laboratory\LabAPI\dependencies\global
+                       (override with env LABAPI_GLOBAL)
+      ScpslManaged  -> <SERVER_DIR>\SCPSL_Data\Managed   (env SCPSL_MANAGED)
+                       has UnityEngine.CoreModule.dll and Assembly-CSharp-firstpass.dll (MEC)
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AssemblyName>ScpslVisionLogger</AssemblyName>
     <RootNamespace>ScpslVisionLogger</RootNamespace>
-    <Nullable>enable</Nullable>
+    <Nullable>disable</Nullable>
+    <!-- Only emit our own dll; never copy EXILED/Unity assemblies to output. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
-  <!--
-    TODO(DNT-478): add EXILED + SCP:SL assembly references once the local server
-    SDK paths are known (Exiled.API, Exiled.Events, Assembly-CSharp, ...).
-  -->
+  <PropertyGroup>
+    <ExiledPlugins Condition="'$(ExiledPlugins)' == ''">$(EXILED_PLUGINS)</ExiledPlugins>
+    <ExiledPlugins Condition="'$(ExiledPlugins)' == ''">$(AppData)\EXILED\Plugins</ExiledPlugins>
+    <LabApiGlobal Condition="'$(LabApiGlobal)' == ''">$(LABAPI_GLOBAL)</LabApiGlobal>
+    <LabApiGlobal Condition="'$(LabApiGlobal)' == ''">$(AppData)\SCP Secret Laboratory\LabAPI\dependencies\global</LabApiGlobal>
+    <ScpslManaged Condition="'$(ScpslManaged)' == ''">$(SCPSL_MANAGED)</ScpslManaged>
+    <ScpslManaged Condition="'$(ScpslManaged)' == ''">$(UserProfile)\scpsl-server\server\SCPSL_Data\Managed</ScpslManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EXILED framework (Player, Room, RoomType, Log, Plugin<TConfig>, IConfig). -->
+    <Reference Include="Exiled.API">
+      <HintPath>$(LabApiGlobal)\Exiled.API.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Exiled.Events">
+      <HintPath>$(ExiledPlugins)\Exiled.Events.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Unity types (Vector3, Quaternion) from the server's managed assemblies. -->
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ScpslManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- MEC (Timing coroutines) ships inside Assembly-CSharp-firstpass. -->
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>$(ScpslManaged)\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
 
 </Project>

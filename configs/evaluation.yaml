@@ -1,0 +1,7 @@
+# Phase 4 — real-match validation (DNT-488)
+evaluation:
+  min_samples_per_class: 20
+  siamese_class_threshold: 0.25
+  siamese_overall_threshold: 0.15
+  corridor_confusion_threshold: 0.20
+  report_output_path: data/runs/domain_gap_report.json

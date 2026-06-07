@@ -10,14 +10,44 @@ from __future__ import annotations
 def train_transforms() -> object:
     """Augmentation pipeline for training.
 
-    TODO(DNT-483): implement torchvision transforms.
+    Uses moderate visual augmentation for lighting/motion variation while
+    preserving the room label.
     """
-    raise NotImplementedError("DNT-483: implement train transforms")
+    try:
+        from torchvision import transforms
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "Classifier transforms require torchvision. Install with: uv sync --extra ml"
+        ) from exc
+
+    return transforms.Compose(
+        [
+            transforms.Resize((256, 256)),
+            transforms.RandomResizedCrop((224, 224), scale=(0.8, 1.0)),
+            transforms.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.15),
+            transforms.RandomApply([transforms.GaussianBlur(kernel_size=3)], p=0.15),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+        ]
+    )
 
 
 def eval_transforms() -> object:
     """Deterministic transforms for evaluation/inference.
 
-    TODO(DNT-483): implement torchvision transforms.
+    Mirrors the model input size without stochastic augmentation.
     """
-    raise NotImplementedError("DNT-483: implement eval transforms")
+    try:
+        from torchvision import transforms
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "Classifier transforms require torchvision. Install with: uv sync --extra ml"
+        ) from exc
+
+    return transforms.Compose(
+        [
+            transforms.Resize((224, 224)),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+        ]
+    )
