@@ -1,7 +1,7 @@
 # SCP:SL Capture Runbook
 
 This is the shortest path to continue from the current state. Infrastructure is
-ready; the remaining useful work is collecting enough clean frames for the 13
+ready; the remaining useful work is collecting enough clean frames for the 15
 modeled LCZ classes.
 
 ## Quick path
@@ -52,10 +52,10 @@ modeled LCZ classes.
 
 | Item | Value |
 |------|-------|
-| Modeled classes | 13 LCZ classes |
+| Modeled classes | 15 LCZ classes |
 | Target per class | 200 clean frames |
-| Current deficit | 2600 usable frames |
-| Estimated capture time | ~10.8 min at 4 usable fps |
+| Current deficit | 3000 usable frames |
+| Estimated capture time | ~12.5 min at 4 usable fps |
 
 ## Capture priorities
 
@@ -65,8 +65,10 @@ with the largest missing count first and includes a route hint per room.
 Current route hints:
 
 - `Lcz173` — capture SCP-173 chamber from spawn-side and exit-side angles.
+- `Lcz330` — capture TC-00/SCP-330 candy room from doorway and candy-facing angles.
 - `Lcz914` — route around SCP-914 room interior and doorway.
 - `LczAirlock` — walk airlock connector both directions.
+- `LczArmory` — capture LCZ armory doorway, interior, and shelf-facing angles.
 - `LczCafe` — walk cafeteria room edges and center aisle.
 - `LczCheckpointA` / `LczCheckpointB` — walk both sides of each checkpoint gate.
 - `LczCrossing` — circle 4-way crossings; include each approach angle.

@@ -47,8 +47,8 @@ same-tick tick line.
 Current scope is **LCZ only**. The plugin logs the **raw** EXILED `RoomType` for *every* room,
 so `RoomType.from_exiled` (in `domain/room_type.py`) is the gatekeeper:
 
-- **Modeled** LCZ room (the 13 classes) → mapped to a `RoomType`.
-- **Known but out-of-scope** EXILED room (e.g. `LczArmory`, `HczArmory`, `Surface`) → returns
+- **Modeled** LCZ room (the 15 classes) → mapped to a `RoomType`.
+- **Known but out-of-scope** EXILED room (e.g. `LczClassDSpawn`, `HczArmory`, `Surface`) → returns
   `None`; the reader **skips** that line. This is not an error — it is just not in scope yet.
 - **Not a known EXILED `RoomType`** at all → **raises** `ValueError`. Genuine drift between the
   plugin and EXILED fails loudly.
