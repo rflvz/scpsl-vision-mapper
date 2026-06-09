@@ -146,11 +146,17 @@ Current frame
 EXILED exposes the exact `RoomType` the player is in at every moment. The server *knows* the
 class; the capture script reads it and saves the frame already labeled. **No human annotation.**
 
-Frames are written directly into torchvision `ImageFolder` layout (one folder per class).
+Frames are written directly into torchvision `ImageFolder` layouts (one folder per class).
 
-**Automatic cleaning** (DNT-481), integrated into capture flow:
-- Discard blurry frames — low **Laplacian variance** = excessive motion.
-- Discard **transition** frames between rooms — they are ambiguous.
+**Automatic cleaning/routing** (DNT-481), integrated into capture flow:
+- Discard **transition** frames between rooms; they are ambiguous.
+- Discard dark frames below the configured visibility floor.
+- Route low-detail-but-usable frames into `data/dataset_noisy/` with the same labels.
+- Keep high-detail frames in `data/dataset/`.
+
+The Laplacian score is a clean/noisy routing signal plus a hard unusable floor,
+not a hard "LCZ is blurry" rejection rule. LCZ is gray and low-contrast by
+design, so noisy frames remain available for realistic fine-tuning.
 
 ---
 

@@ -29,6 +29,7 @@ def test_maps_remaining_lcz_classification_rooms():
     # Final LCZ classification additions: TC-00/SCP-330 candy room and armory.
     assert RoomType.from_exiled("Lcz330") is RoomType.LCZ_330
     assert RoomType.from_exiled("LczArmory") is RoomType.LCZ_ARMORY
+    assert RoomType.from_exiled("LczClassDSpawn") is RoomType.LCZ_CLASS_D_SPAWN
 
 
 def test_maps_checkpoint_values_using_real_exiled_names():
@@ -47,7 +48,6 @@ def test_value_is_the_exiled_string():
 @pytest.mark.parametrize(
     "raw",
     [
-        "LczClassDSpawn",
         "HczArmory",      # a different zone — still a real EXILED room
         "EzCafeteria",
         "Pocket",

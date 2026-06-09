@@ -19,7 +19,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Phase 1 — capture
-capture = ["mss>=9.0"]
+capture = [
+    "mss>=9.0",
+    "windows-capture>=2.0.0",
+]
 # Phase 2/5 — models
 ml = ["torch>=2.2", "torchvision>=0.17"]
 # Phase 3 — frame ops + rendering
