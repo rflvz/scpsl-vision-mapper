@@ -1,6 +1,7 @@
 # Phase 1 — capture + dataset cleaning (DNT-480, DNT-481)
 capture:
   monitor_index: 1             # mss monitor index for the SCP:SL client
+  capture_backend: mss         # mss = visible desktop pixels; wgc = Windows Graphics Capture window backend
   sync_tolerance_ms: 100       # frame <-> log timestamp matching window
   log_path: C:/Users/macac/scpsl-server/server/EXILED/Logs/scpsl_vision.log  # plugin LogPath (Config.cs default)
   output_dir: data/raw
@@ -16,8 +17,12 @@ capture:
   #   height: 1440
 
 dataset:
-  blur_laplacian_threshold: 100.0   # below this = too blurry, discard
+  # Frames below clean threshold but above noisy minimum are kept, labeled, in noisy_dataset_dir.
+  # This matters for LCZ: gray/low-edge rooms can be valid gameplay frames.
+  blur_laplacian_threshold: 50.0    # >= this = clean frame
+  noisy_laplacian_min_threshold: 10.0  # below this = truly unusable low-detail frame
   drop_transition_frames: true      # transition frames are ambiguous
   dataset_dir: data/dataset
+  noisy_dataset_dir: data/dataset_noisy
   dark_frame_threshold: 10.0        # below this mean intensity = dark frame (SCP-079)
   min_frames_per_class: 200         # minimum frames per class for balance validation

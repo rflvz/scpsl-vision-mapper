@@ -35,6 +35,7 @@ def test_from_mapping_reads_known_fields() -> None:
             "log_path": "data/raw/server.log",
             "output_dir": "data/raw",
             "spike_p99_threshold_ms": 50,
+            "capture_backend": "wgc",
         }
     )
     assert settings.monitor_index == 2
@@ -42,6 +43,7 @@ def test_from_mapping_reads_known_fields() -> None:
     assert settings.log_path == Path("data/raw/server.log")
     assert settings.output_dir == Path("data/raw")
     assert settings.spike_p99_threshold_ms == 50
+    assert settings.capture_backend == "wgc"
 
 
 def test_from_mapping_uses_defaults_for_missing_keys() -> None:
@@ -78,16 +80,20 @@ def test_dataset_settings_from_mapping_reads_paths_and_thresholds() -> None:
     settings = DatasetSettings.from_mapping(
         {
             "blur_laplacian_threshold": 42.5,
+            "noisy_laplacian_min_threshold": 7.5,
             "drop_transition_frames": False,
             "dataset_dir": "data/custom-dataset",
+            "noisy_dataset_dir": "data/custom-dataset-noisy",
             "dark_frame_threshold": 12.5,
             "min_frames_per_class": 123,
         }
     )
 
     assert settings.blur_laplacian_threshold == 42.5
+    assert settings.noisy_laplacian_min_threshold == 7.5
     assert settings.drop_transition_frames is False
     assert settings.dataset_dir == Path("data/custom-dataset")
+    assert settings.noisy_dataset_dir == Path("data/custom-dataset-noisy")
     assert settings.dark_frame_threshold == 12.5
     assert settings.min_frames_per_class == 123
 
@@ -100,6 +106,8 @@ def test_classifier_settings_from_mapping_reads_dataset_and_checkpoint_paths() -
             "batch_size": 4,
             "learning_rate": 0.01,
             "dataset_dir": "data/dataset",
+            "include_noisy": True,
+            "noisy_dataset_dir": "data/dataset_noisy",
             "checkpoint_dir": "models/custom",
         }
     )
@@ -109,6 +117,8 @@ def test_classifier_settings_from_mapping_reads_dataset_and_checkpoint_paths() -
     assert settings.batch_size == 4
     assert settings.learning_rate == 0.01
     assert settings.dataset_dir == Path("data/dataset")
+    assert settings.include_noisy is True
+    assert settings.noisy_dataset_dir == Path("data/dataset_noisy")
     assert settings.checkpoint_dir == Path("models/custom")
 
 

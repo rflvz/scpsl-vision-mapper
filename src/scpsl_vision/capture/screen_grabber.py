@@ -13,7 +13,9 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import suppress
 from dataclasses import dataclass
+from queue import Empty, Queue
 
 import numpy as np
 
@@ -91,3 +93,72 @@ def grab_frames(
             image = _to_bgr(np.asarray(shot))
             yield CapturedFrame(timestamp_ms=timestamp_ms, image=image)
             count += 1
+
+
+def grab_window_frames(
+    window_hwnd: int,
+    stop_event: threading.Event | None = None,
+    max_frames: int | None = None,
+) -> Iterator[CapturedFrame]:
+    """Yield BGR frames from a specific window using Windows Graphics Capture.
+
+    Uses the optional ``windows-capture`` package, which streams frames via the
+    Windows Graphics Capture API.
+    """
+    try:
+        from windows_capture import Frame, InternalCaptureControl, WindowsCapture
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "Windows Graphics Capture requires the capture extra. "
+            "Install with: uv sync --extra capture"
+        ) from exc
+
+    frame_queue: Queue[CapturedFrame | None] = Queue(maxsize=2)
+    capture = WindowsCapture(
+        cursor_capture=False,
+        draw_border=False,
+        monitor_index=None,
+        window_hwnd=window_hwnd,
+    )
+
+    def on_frame_arrived(frame: Frame, capture_control: InternalCaptureControl) -> None:
+        if stop_event is not None and stop_event.is_set():
+            capture_control.stop()
+            return
+        bgr = np.ascontiguousarray(frame.convert_to_bgr().frame_buffer.copy())
+        captured = CapturedFrame(timestamp_ms=time.time_ns() // 1_000_000, image=bgr)
+        if frame_queue.full():
+            with suppress(Empty):
+                frame_queue.get_nowait()
+        frame_queue.put(captured)
+
+    def on_closed() -> None:
+        frame_queue.put(None)
+
+    capture.event(on_frame_arrived)
+    capture.event(on_closed)
+
+    control = capture.start_free_threaded()
+
+    count = 0
+    try:
+        while True:
+            if stop_event is not None and stop_event.is_set():
+                control.stop()
+                return
+            if max_frames is not None and count >= max_frames:
+                control.stop()
+                return
+            try:
+                captured = frame_queue.get(timeout=0.5)
+            except Empty:
+                if control.is_finished():
+                    return
+                continue
+            if captured is None:
+                return
+            yield captured
+            count += 1
+    finally:
+        if not control.is_finished():
+            control.stop()
