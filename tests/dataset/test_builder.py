@@ -25,6 +25,7 @@ CURVE = RoomType.LCZ_CURVE
 
 DEFAULT_SETTINGS = DatasetSettings(
     blur_laplacian_threshold=100.0,
+    noisy_laplacian_min_threshold=10.0,
     drop_transition_frames=True,
     dark_frame_threshold=10.0,
     min_frames_per_class=200,
@@ -87,13 +88,88 @@ def test_dark_frame_is_not_written_and_counted(tmp_path: Path) -> None:
 
 
 def test_blurry_frame_is_not_written_and_counted(tmp_path: Path) -> None:
-    """A blurry (solid-color) frame is dropped and counted in blurry_dropped."""
+    """A truly unusable low-detail frame is dropped and counted in blurry_dropped."""
     frame = make_labeled_frame(make_solid_bgr(), room=STRAIGHT)
     stats = build_dataset([frame], tmp_path, DEFAULT_SETTINGS)
     class_dir = tmp_path / STRAIGHT.value
     assert not class_dir.exists() or len(list(class_dir.glob("*.jpg"))) == 0
     assert stats.blurry_dropped == 1
+    assert stats.noisy_written == 0
     assert stats.written == 0
+
+
+def test_low_detail_frame_above_minimum_is_written_to_noisy_dataset(tmp_path: Path) -> None:
+    """A frame below the clean threshold but above the hard minimum is kept as labeled noisy."""
+    noisy_dir = tmp_path / "dataset_noisy"
+    settings = DatasetSettings(
+        blur_laplacian_threshold=100.0,
+        noisy_laplacian_min_threshold=-1.0,
+        drop_transition_frames=True,
+        dataset_dir=tmp_path,
+        noisy_dataset_dir=noisy_dir,
+        dark_frame_threshold=10.0,
+        min_frames_per_class=200,
+    )
+    frame = make_labeled_frame(make_solid_bgr(128), room=STRAIGHT)
+
+    stats = build_dataset([frame], tmp_path, settings)
+
+    assert list((tmp_path / STRAIGHT.value).glob("*.jpg")) == []
+    assert len(list((noisy_dir / STRAIGHT.value).glob("*.jpg"))) == 1
+    assert stats.written == 0
+    assert stats.noisy_written == 1
+    assert stats.blurry_dropped == 0
+
+
+def test_low_detail_frame_below_noisy_minimum_is_dropped(tmp_path: Path) -> None:
+    """The noisy dataset still has a hard floor for truly horrible frames."""
+    noisy_dir = tmp_path / "dataset_noisy"
+    settings = DatasetSettings(
+        blur_laplacian_threshold=100.0,
+        noisy_laplacian_min_threshold=1.0,
+        drop_transition_frames=True,
+        dataset_dir=tmp_path,
+        noisy_dataset_dir=noisy_dir,
+        dark_frame_threshold=10.0,
+        min_frames_per_class=200,
+    )
+    frame = make_labeled_frame(make_solid_bgr(128), room=STRAIGHT)
+
+    stats = build_dataset([frame], tmp_path, settings)
+
+    assert not (tmp_path / STRAIGHT.value).exists()
+    assert not noisy_dir.exists()
+    assert stats.written == 0
+    assert stats.noisy_written == 0
+    assert stats.blurry_dropped == 1
+
+
+def test_stats_report_matched_clean_noisy_and_unusable_counts_by_class(
+    tmp_path: Path,
+) -> None:
+    """Batch stats expose labels by class so capture logs can be audited live."""
+    noisy_dir = tmp_path / "dataset_noisy"
+    settings = DatasetSettings(
+        blur_laplacian_threshold=100.0,
+        noisy_laplacian_min_threshold=-1.0,
+        drop_transition_frames=True,
+        dataset_dir=tmp_path,
+        noisy_dataset_dir=noisy_dir,
+        dark_frame_threshold=10.0,
+        min_frames_per_class=200,
+    )
+    frames = [
+        make_labeled_frame(make_bright_bgr(), room=STRAIGHT, ts=1),
+        make_labeled_frame(make_solid_bgr(128), room=CURVE, ts=2),
+        make_labeled_frame(make_solid_bgr(128), room=CURVE, ts=3),
+    ]
+
+    stats = build_dataset(frames, tmp_path, settings)
+
+    assert stats.matched_by_class == {STRAIGHT.value: 1, CURVE.value: 2}
+    assert stats.clean_by_class == {STRAIGHT.value: 1}
+    assert stats.noisy_by_class == {CURVE.value: 2}
+    assert stats.unusable_by_class == {}
 
 
 def test_transition_frame_is_not_written_and_counted(tmp_path: Path) -> None:
@@ -111,6 +187,7 @@ def test_transition_frame_is_written_when_transition_drop_disabled(tmp_path: Pat
     """A transition frame is kept when DatasetSettings.drop_transition_frames is disabled."""
     settings = DatasetSettings(
         blur_laplacian_threshold=100.0,
+        noisy_laplacian_min_threshold=10.0,
         drop_transition_frames=False,
         dark_frame_threshold=10.0,
         min_frames_per_class=200,

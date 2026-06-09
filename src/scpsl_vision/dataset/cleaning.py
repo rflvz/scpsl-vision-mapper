@@ -15,6 +15,13 @@ import cv2
 import numpy as np
 
 
+def laplacian_variance(image: object) -> float:
+    """Return the grayscale Laplacian variance used as the low-detail score."""
+    arr = np.asarray(image)
+    gray = cv2.cvtColor(arr, cv2.COLOR_BGR2GRAY)
+    return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+
 def is_blurry(image: object, threshold: float) -> bool:
     """Return ``True`` if the frame's Laplacian variance is *strictly below* ``threshold``.
 
@@ -27,10 +34,7 @@ def is_blurry(image: object, threshold: float) -> bool:
         threshold: Laplacian variance below which the frame is discarded.
             Sourced from ``DatasetSettings.blur_laplacian_threshold``.
     """
-    arr = np.asarray(image)
-    gray = cv2.cvtColor(arr, cv2.COLOR_BGR2GRAY)
-    variance: float = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    return variance < threshold
+    return laplacian_variance(image) < threshold
 
 
 def is_dark(image: object, threshold: float) -> bool:
