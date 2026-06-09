@@ -5,6 +5,8 @@ classifier:
   batch_size: 32
   learning_rate: 0.0001
   dataset_dir: data/dataset
+  include_noisy: false       # true = train with clean + data/dataset_noisy
+  noisy_dataset_dir: data/dataset_noisy
   checkpoint_dir: models/checkpoints
   augmentation:
     aggressive_classes:      # extra augmentation for confused classes

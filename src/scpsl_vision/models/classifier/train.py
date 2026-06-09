@@ -6,6 +6,7 @@ augmentation, and saves weights + metrics to the checkpoint dir.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -35,9 +36,25 @@ def train(settings: ClassifierSettings) -> dict[str, object]:
     if not dataset_dir.is_dir():
         raise FileNotFoundError(f"dataset_dir does not exist: {dataset_dir}")
 
-    dataset = ImageFolder(str(dataset_dir), transform=train_transforms())
+    transform = train_transforms()
+    dataset = ImageFolder(str(dataset_dir), transform=transform)
     if len(dataset) == 0:
         raise ValueError(f"dataset_dir has no images: {dataset_dir}")
+
+    if settings.include_noisy:
+        noisy_dir = Path(settings.noisy_dataset_dir)
+        if not noisy_dir.is_dir():
+            raise FileNotFoundError(f"noisy_dataset_dir does not exist: {noisy_dir}")
+        noisy_dataset = ImageFolder(str(noisy_dir), transform=transform)
+        if len(noisy_dataset) == 0:
+            raise ValueError(f"noisy_dataset_dir has no images: {noisy_dir}")
+        dataset = _CombinedImageFolder(
+            [
+                dataset,
+                _ClassAlignedImageFolder(noisy_dataset, dataset.classes),
+            ],
+            dataset.classes,
+        )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = cast(Any, build_classifier(settings.backbone, num_classes=len(dataset.classes)))
@@ -82,7 +99,58 @@ def train(settings: ClassifierSettings) -> dict[str, object]:
         "checkpoint_path": str(checkpoint_path),
         "classes": dataset.classes,
         "num_samples": len(dataset),
+        "include_noisy": settings.include_noisy,
         "last_loss": last_loss,
     }
     print(result)
     return result
+
+
+class _ClassAlignedImageFolder:
+    """ImageFolder adapter that remaps a partial noisy dataset onto clean classes."""
+
+    def __init__(self, dataset: Any, classes: Sequence[str]) -> None:
+        self._dataset = dataset
+        self.classes = list(classes)
+        class_to_idx = {name: index for index, name in enumerate(self.classes)}
+        self.samples: list[tuple[str, int]] = []
+        for path, target in dataset.samples:
+            class_name = dataset.classes[target]
+            if class_name in class_to_idx:
+                self.samples.append((path, class_to_idx[class_name]))
+
+        if not self.samples:
+            raise ValueError("noisy_dataset_dir has no classes matching dataset_dir")
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, index: int) -> tuple[object, int]:
+        path, target = self.samples[index]
+        sample = self._dataset.loader(path)
+        if self._dataset.transform is not None:
+            sample = self._dataset.transform(sample)
+        if self._dataset.target_transform is not None:
+            target = self._dataset.target_transform(target)
+        return sample, target
+
+
+class _CombinedImageFolder:
+    """Minimal concat dataset that preserves the ImageFolder ``classes`` contract."""
+
+    def __init__(self, datasets: Sequence[Any], classes: Sequence[str]) -> None:
+        self.datasets = list(datasets)
+        self.classes = list(classes)
+        self._lengths = [len(dataset) for dataset in self.datasets]
+
+    def __len__(self) -> int:
+        return sum(self._lengths)
+
+    def __getitem__(self, index: int) -> tuple[object, int]:
+        if index < 0:
+            index = len(self) + index
+        for dataset, length in zip(self.datasets, self._lengths, strict=True):
+            if index < length:
+                return cast(tuple[object, int], dataset[index])
+            index -= length
+        raise IndexError(index)
