@@ -42,10 +42,34 @@ def main() -> None:
         default="SCPSL",
         help="Windows process name to focus and use as capture bounds (default: SCPSL)",
     )
+    parser.add_argument(
+        "--until-complete",
+        action="store_true",
+        help=(
+            "collect until every clean class reaches dataset.min_frames_per_class; "
+            "--duration is ignored in this mode"
+        ),
+    )
+    parser.add_argument(
+        "--capture-backend",
+        choices=("mss", "wgc"),
+        default=None,
+        help="capture backend: mss = visible desktop pixels, wgc = Windows Graphics Capture",
+    )
     args = parser.parse_args()
 
     raw = load_yaml(args.config)
     settings = CaptureSettings.from_mapping(raw.get("capture", {}))  # type: ignore[arg-type]
+    if args.capture_backend is not None:
+        settings = CaptureSettings(
+            sync_tolerance_ms=settings.sync_tolerance_ms,
+            output_dir=settings.output_dir,
+            monitor_index=settings.monitor_index,
+            log_path=settings.log_path,
+            spike_p99_threshold_ms=settings.spike_p99_threshold_ms,
+            capture_region=settings.capture_region,
+            capture_backend=args.capture_backend,
+        )
     dataset_settings = DatasetSettings.from_mapping(raw.get("dataset", {}))  # type: ignore[arg-type]
 
     if args.spike:
@@ -59,6 +83,7 @@ def main() -> None:
             args.fps,
             args.batch_seconds,
             args.window_process,
+            until_complete=args.until_complete,
         )
     )
 

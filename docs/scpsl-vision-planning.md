@@ -84,7 +84,7 @@ dataset/
 
 ### Limpieza automática del dataset
 
-Se descartan frames con movimiento excesivo (varianza del Laplaciano baja = frame borroso) y frames de transición entre salas para evitar imágenes ambiguas.
+Los frames de transicion entre salas se descartan porque son ambiguos. Los frames oscuros se descartan si no hay visibilidad suficiente. Los frames de bajo detalle por Laplaciano ya no se tiran automaticamente: si superan un minimo de usabilidad se guardan etiquetados en `data/dataset_noisy/` para poder entrenar limpio primero y hacer fine-tuning realista despues.
 
 ---
 

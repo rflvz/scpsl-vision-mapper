@@ -1,7 +1,7 @@
 # SCP:SL Capture Runbook
 
 This is the shortest path to continue from the current state. Infrastructure is
-ready; the remaining useful work is collecting enough clean frames for the 15
+ready; the remaining useful work is collecting enough clean frames for the 16
 modeled LCZ classes.
 
 ## Quick path
@@ -41,6 +41,18 @@ modeled LCZ classes.
    uv run python scripts/capture.py --duration 600 --fps 20 --batch-seconds 10
    ```
 
+   Or collect until every clean class reaches `dataset.min_frames_per_class`:
+
+   ```bash
+   uv run python scripts/capture.py --until-complete --fps 20 --batch-seconds 10
+   ```
+
+   For OBS-like window capture via Windows Graphics Capture, use:
+
+   ```bash
+   uv run python scripts/capture.py --until-complete --fps 20 --batch-seconds 10 --capture-backend wgc
+   ```
+
 6. Re-check what is still missing:
 
    ```bash
@@ -52,9 +64,9 @@ modeled LCZ classes.
 
 | Item | Value |
 |------|-------|
-| Modeled classes | 15 LCZ classes |
+| Modeled classes | 16 LCZ classes |
 | Target per class | 200 clean frames |
-| Current deficit | 3000 usable frames |
+| Current deficit | 3200 usable frames |
 | Estimated capture time | ~12.5 min at 4 usable fps |
 
 ## Capture priorities
@@ -111,4 +123,5 @@ Current route hints:
 | plugin DLL missing | Run `uv run python scripts/deploy_plugins.py --repo-root .`. |
 | sync spike p99 fails | Re-run inside one continuous round; avoid restart gaps. |
 | dataset stays at 0 | Confirm SCP:SL window is visible and `--window-process SCPSL` can find it. |
-| many blurry drops | Walk slower; avoid sprinting during capture. |
+| many noisy frames | Expected during realistic gameplay; train clean-only first, then opt into noisy frames for fine-tuning. |
+| many unusable low-detail drops | Check `noisy_laplacian_min_threshold`; this is the hard floor, not the clean/noisy boundary. |

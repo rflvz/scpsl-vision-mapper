@@ -33,6 +33,7 @@ class CaptureSettings:
     log_path: Path = Path("data/raw/server.log")
     spike_p99_threshold_ms: int = 80  # T-021 gate before any dataset collection
     capture_region: CaptureRegion | None = None
+    capture_backend: str = "mss"
 
     @classmethod
     def from_mapping(cls, data: dict[str, object]) -> CaptureSettings:
@@ -72,6 +73,7 @@ class CaptureSettings:
                 "spike_p99_threshold_ms", defaults.spike_p99_threshold_ms
             ),
             capture_region=as_capture_region(),
+            capture_backend=str(data.get("capture_backend", defaults.capture_backend)),
         )
 
 
@@ -80,8 +82,10 @@ class DatasetSettings:
     """Dataset cleaning + build settings (Phase 1, DNT-481/482)."""
 
     blur_laplacian_threshold: float = 100.0
+    noisy_laplacian_min_threshold: float = 10.0
     drop_transition_frames: bool = True
     dataset_dir: Path = Path("data/dataset")
+    noisy_dataset_dir: Path = Path("data/dataset_noisy")
     dark_frame_threshold: float = 10.0
     min_frames_per_class: int = 200
 
@@ -93,10 +97,19 @@ class DatasetSettings:
             blur_laplacian_threshold=_as_float(
                 data.get("blur_laplacian_threshold", defaults.blur_laplacian_threshold)
             ),
+            noisy_laplacian_min_threshold=_as_float(
+                data.get(
+                    "noisy_laplacian_min_threshold",
+                    defaults.noisy_laplacian_min_threshold,
+                )
+            ),
             drop_transition_frames=bool(
                 data.get("drop_transition_frames", defaults.drop_transition_frames)
             ),
             dataset_dir=Path(str(data.get("dataset_dir", defaults.dataset_dir))),
+            noisy_dataset_dir=Path(
+                str(data.get("noisy_dataset_dir", defaults.noisy_dataset_dir))
+            ),
             dark_frame_threshold=_as_float(
                 data.get("dark_frame_threshold", defaults.dark_frame_threshold)
             ),
@@ -115,6 +128,8 @@ class ClassifierSettings:
     batch_size: int = 32
     learning_rate: float = 1e-4
     dataset_dir: Path = Path("data/dataset")
+    include_noisy: bool = False
+    noisy_dataset_dir: Path = Path("data/dataset_noisy")
     checkpoint_dir: Path = Path("models/checkpoints")
 
     @classmethod
@@ -127,6 +142,10 @@ class ClassifierSettings:
             batch_size=_as_int(data.get("batch_size", defaults.batch_size)),
             learning_rate=_as_float(data.get("learning_rate", defaults.learning_rate)),
             dataset_dir=Path(str(data.get("dataset_dir", defaults.dataset_dir))),
+            include_noisy=bool(data.get("include_noisy", defaults.include_noisy)),
+            noisy_dataset_dir=Path(
+                str(data.get("noisy_dataset_dir", defaults.noisy_dataset_dir))
+            ),
             checkpoint_dir=Path(str(data.get("checkpoint_dir", defaults.checkpoint_dir))),
         )
 

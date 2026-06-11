@@ -24,6 +24,7 @@ _CAPTURE_HINTS: dict[RoomType, str] = {
     RoomType.LCZ_TOILETS: "walk toilets room entrance, sinks, stalls, and exit angle",
     RoomType.LCZ_330: "capture TC-00/SCP-330 candy room from doorway and candy-facing angles",
     RoomType.LCZ_ARMORY: "capture LCZ armory doorway, interior, and shelf-facing angles",
+    RoomType.LCZ_CLASS_D_SPAWN: "capture Class-D spawn cells, corridor, and exit angles",
 }
 
 
