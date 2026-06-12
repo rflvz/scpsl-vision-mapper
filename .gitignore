@@ -20,6 +20,8 @@ data/raw/*
 data/dataset/*
 data/runs/*
 models/checkpoints/*
+# .pt files are tracked via Git LFS (see .gitattributes)
+!models/checkpoints/*.pt
 # keep the folder structure
 !**/.gitkeep
 
